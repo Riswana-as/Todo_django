@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+        .todo-card {
+            max-width: 650px;
+            margin: auto;
+            border-radius: 14px;
+        }
+        .task-completed {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+        .action-btn i {
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="card shadow todo-card">
+
+        <div class="card-header bg-white text-center">
+            <h4 class="mb-0">Todo List</h4>
+            <small class="text-muted">Manage your tasks efficiently</small>
+        </div>
+
+        <div class="card-body">
+
+            <!-- Add Task -->
+            <form method="POST" class="mb-4">
+                {% csrf_token %}
+                <div class="input-group">
+                    <input type="text" name="title" class="form-control" placeholder="Add new task" required>
+                    <button class="btn btn-dark">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Task List -->
+            <ul class="list-group list-group-flush">
+                {% for task in tasks %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                    <span class="{% if task.completed %}task-completed{% endif %}">
+                        {{ task.title }}
+                    </span>
+
+                    <div class="btn-group btn-group-sm">
+
+                        {% if not task.completed %}
+                        <a href="{% url 'complete_task' task.id %}" class="btn btn-outline-success">
+                            <i class="fa-solid fa-check"></i> Complete
+                        </a>
+                        {% else %}
+                        <a href="{% url 'pending_task' task.id %}" class="btn btn-outline-warning">
+                            <i class="fa-solid fa-rotate-left"></i> Pending
+                        </a>
+                        {% endif %}
+
+                        <a href="{% url 'update_task' task.id %}" class="btn btn-outline-primary">
+                            <i class="fa-solid fa-pen"></i> Edit
+                        </a>
+
+                        <a href="{% url 'delete_task' task.id %}" class="btn btn-outline-danger">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </a>
+
+                    </div>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-center text-muted py-4">
+                    No tasks available
+                </li>
+                {% endfor %}
+            </ul>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
